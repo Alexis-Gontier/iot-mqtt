@@ -1,16 +1,22 @@
-name: tp01-mqtt
+name: iot-mqtt
 services:
   broker:
     image: eclipse-mosquitto:2
     ports:
       - "${PORT:-1883}:1883"
+      - "9001:9001"
     volumes:
       - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
 
-  emetteur:
-    build: ./emetteur
+  publisher:
+    build: ./publisher
     command: ["--broker", "broker", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
 
-  afficheur:
-    build: ./afficheur
+  subscriber:
+    build: ./subscriber
     command: ["--broker", "${BROKER:-broker}", "--port", "${PORT:-1883}", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"

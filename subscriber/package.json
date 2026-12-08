@@ -1,5 +1,5 @@
 {
-  "name": "afficheur",
+  "name": "subscriber",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

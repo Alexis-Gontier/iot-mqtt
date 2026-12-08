@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --animate-slide-in: slide-in 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  --text-xs: 1rem;
+  --text-sm: 1rem;
+  --text-value: var(--value-size);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #111214;
+  --foreground: #f2f3f5;
+  --card: #18191c;
+  --card-foreground: #f2f3f5;
+  --popover: #18191c;
+  --popover-foreground: #f2f3f5;
+  --primary: #f2f3f5;
+  --primary-foreground: #111214;
+  --secondary: #24262b;
+  --secondary-foreground: #f2f3f5;
+  --muted: #24262b;
+  --muted-foreground: #a3a8b1;
+  --accent: #24262b;
+  --accent-foreground: #f2f3f5;
+  --destructive: #ff7a7a;
+  --border: #2d2f35;
+  --input: #6f7580;
+  --ring: #4fd1b5;
+  --chart-1: #4fd1b5;
+  --radius: 0.5rem;
+  --value-size: 4.5rem;
+
+  @media (width >= 64rem) {
+    --value-size: min(6.5vw, 14vh);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(calc(100% / 39));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
