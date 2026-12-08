@@ -1,0 +1,16 @@
+name: tp01-mqtt
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "${PORT:-1883}:1883"
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  emetteur:
+    build: ./emetteur
+    command: ["--broker", "broker", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
+
+  afficheur:
+    build: ./afficheur
+    command: ["--broker", "${BROKER:-broker}", "--port", "${PORT:-1883}", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]

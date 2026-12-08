@@ -1,0 +1,9 @@
+{
+  "name": "afficheur",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "mqtt": "^5.17.0"
+  }
+}
