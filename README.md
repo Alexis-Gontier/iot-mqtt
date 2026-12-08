@@ -4,6 +4,41 @@
 - `emetteur/` : application Python qui publie les mesures
 - `afficheur/` : application JavaScript qui les affiche
 
+## Schémas
+
+### Déploiement
+
+```mermaid
+flowchart LR
+    subgraph PC1["PC d'Alexis"]
+        E["Émetteur (Python)"]
+        B["Broker Mosquitto (port 1883)"]
+    end
+    subgraph PC2["PC de Cyril"]
+        A["Afficheur (JavaScript)"]
+    end
+    E -->|MQTT| B
+    A -->|MQTT par Wi-Fi| B
+```
+
+### Séquence
+
+```mermaid
+sequenceDiagram
+    participant E as Émetteur
+    participant B as Broker
+    participant A as Afficheur
+    E->>B: connexion
+    E->>B: publie les mesures (retain)
+    A->>B: connexion
+    A->>B: s'abonne à salle/alexis-cyril/climat/+
+    B->>A: dernières mesures connues
+    loop Toutes les 2 secondes
+        E->>B: publie 3 mesures
+        B->>A: transmet 3 mesures
+    end
+```
+
 ## Lancer
 
 Il faut Docker Desktop, lancé sur les deux PC, et le même réseau. Docker installe toutes les dépendances. Les commandes se lancent depuis ce dossier.
@@ -48,6 +83,7 @@ La première ligne ouvre le broker au réseau. La seconde accepte les clients sa
 ## Réponses aux questions
 
 **Sur quel port écoute le broker ? Comment l'a-t-on vérifié ?**
+
 Le port 1883. On le vérifie depuis l'autre PC avec `Test-NetConnection IP_DU_BROKER -Port 1883`.
 
 **1. Les topics. Un topic par mesure, ou un seul topic qui porte les trois ?**
