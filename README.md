@@ -13,13 +13,17 @@
 flowchart LR
     subgraph PC1["PC d'Alexis"]
         E["Émetteur (Python)"]
-        B["Broker Mosquitto (port 1883)"]
+        B["Broker Mosquitto (ports 1883 et 9001)"]
+        W["Serveur web (port 8080)"]
     end
     subgraph PC2["PC de Cyril"]
         A["Afficheur (JavaScript)"]
+        N["Navigateur (page web)"]
     end
-    E -->|MQTT| B
-    A -->|MQTT par Wi-Fi| B
+    E -->|MQTT, port 1883| B
+    A -->|MQTT, port 1883| B
+    N -->|MQTT sur WebSocket, port 9001| B
+    N -->|HTTP, port 8080| W
 ```
 
 ### Séquence
@@ -29,14 +33,19 @@ sequenceDiagram
     participant E as Émetteur
     participant B as Broker
     participant A as Afficheur
+    participant N as Page web
     E->>B: connexion
     E->>B: publie les mesures (retain)
     A->>B: connexion
     A->>B: s'abonne à salle/alexis-cyril/climat/+
     B->>A: dernières mesures connues
+    N->>B: connexion en WebSocket
+    N->>B: s'abonne à salle/alexis-cyril/climat/+
+    B->>N: dernières mesures connues
     loop Toutes les 2 secondes
         E->>B: publie 3 mesures
         B->>A: transmet 3 mesures
+        B->>N: transmet 3 mesures
     end
 ```
 
@@ -76,7 +85,7 @@ New-NetFirewallRule -DisplayName "MQTT TP01" -Direction Inbound -Protocol TCP -L
 
 Sur le PC du broker, ouvrir http://localhost:8080. Sur l'autre PC, ouvrir `http://IP_DU_BROKER:8080`.
 
-L'adresse du broker, le port et le préfixe se changent dans le formulaire, ou dans l'adresse de la page :
+L'adresse du broker, le port et le préfixe se changent avec le bouton « Réglages », ou dans l'adresse de la page :
 
 ```
 http://localhost:8080/?broker=localhost&port=9001&prefixe=salle/alexis-cyril/climat
