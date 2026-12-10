@@ -258,7 +258,7 @@ docker compose logs broker | Select-String "Denied PUBLISH"
 ## TP12 : la station météo
 
 - Capteur seul : `../arduino/tp11/`. Firmware complet : `../arduino/tp12/`, qui reprend le TP07bis.
-- Montage : `../schemas/tp12.html` (DHT22 sur GPIO4). La LED du TP07bis, sur GPIO13, est facultative.
+- Montage : [`schemas/tp12.html`](schemas/tp12.html), schéma 3D à télécharger puis ouvrir dans un navigateur (DHT22 sur GPIO4). La LED du TP07bis, sur GPIO13, est facultative.
 
 ### Flasher
 
