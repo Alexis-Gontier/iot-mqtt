@@ -12,7 +12,6 @@ INTERVAL_SECONDS = 2
 SENSORS = [
     {"name": "temperature", "min": 20, "max": 23, "unit": "°C"},
     {"name": "humidite", "min": 40, "max": 50, "unit": "%"},
-    {"name": "pression", "min": 1010, "max": 1015, "unit": "hPa"},
 ]
 
 

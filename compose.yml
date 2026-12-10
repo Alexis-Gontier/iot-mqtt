@@ -1,22 +1,77 @@
 name: iot-mqtt
 services:
+  certificats:
+    image: alpine/openssl
+    volumes:
+      - ./certificats:/certificats
+    working_dir: /certificats
+    environment:
+      IP: ${BROKER:-127.0.0.1}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        [ -f ca.crt ] || openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
+          -keyout ca.key -out ca.crt -subj "/CN=Station meteo alexis-cyril" \
+          -addext "keyUsage=critical,keyCertSign"
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
+          -CA ca.crt -CAkey ca.key -keyout serveur.key -out serveur.crt -subj "/CN=broker" \
+          -addext "basicConstraints=critical,CA:FALSE" \
+          -addext "extendedKeyUsage=serverAuth" \
+          -addext "subjectAltName=DNS:broker,DNS:localhost,IP:127.0.0.1,IP:$$IP"
+
   broker:
     image: eclipse-mosquitto:2
+    depends_on:
+      certificats:
+        condition: service_completed_successfully
     ports:
-      - "${PORT:-1883}:1883"
-      - "9001:9001"
+      - "8883:8883"
     volumes:
-      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker:/mosquitto/config:ro
+      - ./certificats:/certificats:ro
+    command:
+      - sh
+      - -c
+      - |
+        tr -d '\r' < /mosquitto/config/comptes.txt > /tmp/comptes &&
+        cp /mosquitto/config/droits.acl /certificats/serveur.crt /certificats/serveur.key /tmp/ &&
+        mosquitto_passwd -U /tmp/comptes &&
+        chmod 600 /tmp/comptes /tmp/droits.acl /tmp/serveur.key &&
+        chown mosquitto:mosquitto /tmp/comptes /tmp/droits.acl /tmp/serveur.crt /tmp/serveur.key &&
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
 
-  publisher:
-    build: ./publisher
-    command: ["--broker", "broker", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
-
-  subscriber:
-    build: ./subscriber
-    command: ["--broker", "${BROKER:-broker}", "--port", "${PORT:-1883}", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
+  collecteur:
+    build: ./collecteur
+    depends_on:
+      - broker
+    env_file:
+      - path: collecteur/.env
+        required: false
+    environment:
+      PREFIXE: ${PREFIXE:-salle/alexis-cyril/climat}
+    volumes:
+      - mesures:/data
 
   web:
     build: ./web
+    depends_on:
+      certificats:
+        condition: service_completed_successfully
     ports:
-      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./certificats:/certificats:ro
+
+  subscriber:
+    build: ./subscriber
+    profiles: [afficheur]
+    env_file:
+      - path: subscriber/.env
+        required: false
+    volumes:
+      - ./certificats/:/certificats:ro
+    command: ["--broker", "${BROKER:-broker}", "--prefixe", "${PREFIXE:-salle/alexis-cyril/climat}"]
+
+volumes:
+  mesures:

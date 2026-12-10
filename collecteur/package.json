@@ -1,0 +1,10 @@
+{
+  "name": "collecteur",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "mqtt": "^5.17.0"
+  }
+}

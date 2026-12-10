@@ -1,40 +1,58 @@
+import { useState } from 'react'
 import { MeasureChart } from '@/components/measure-chart'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { sensors } from '@/config/sensors'
-import type { MeasureHistory } from '@/types/measure'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { type Range, ranges } from '@/config/history'
+import type { Sensor } from '@/config/sensors'
+import { useHistory } from '@/hooks/use-history'
 
 type HistoryCardProps = {
-  history: MeasureHistory
+  sensor: Sensor
   isOffline: boolean
 }
 
-export function HistoryCard({ history, isOffline }: HistoryCardProps) {
+export function HistoryCard({ sensor, isOffline }: HistoryCardProps) {
+  const [range, setRange] = useState<Range>(ranges[0])
+  const { history, hasFailed } = useHistory(sensor.name, range)
+
   return (
-    <Card className="min-h-80 flex-1 lg:min-h-0">
-      <Tabs defaultValue={sensors[0]?.name} className="min-h-0 flex-1 gap-4">
-        <CardHeader className="items-center max-sm:flex max-sm:flex-col max-sm:items-stretch">
-          <CardTitle className="sm:self-center">
-            <h2>Historique</h2>
-          </CardTitle>
-          <CardAction className="row-span-1 max-sm:w-full">
-            <TabsList className="h-10! max-sm:w-full">
-              {sensors.map(({ name, label }) => (
-                <TabsTrigger key={name} value={name} className="px-2 sm:px-4">
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex min-h-0 flex-1">
-          {sensors.map((sensor) => (
-            <TabsContent key={sensor.name} value={sensor.name} className="relative min-w-0 animate-in fade-in duration-300">
-              <MeasureChart sensor={sensor} measures={history[sensor.name] ?? []} isOffline={isOffline} />
-            </TabsContent>
+    <Card className="min-h-96 flex-1 lg:min-h-0">
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle>
+          <h2>Historique · {sensor.label}</h2>
+        </CardTitle>
+        <div role="group" aria-label="Durée affichée" className="flex gap-1 max-sm:w-full">
+          {ranges.map((choice) => (
+            <Button
+              key={choice.value}
+              variant={choice === range ? 'secondary' : 'ghost'}
+              aria-pressed={choice === range}
+              className="h-10 px-3 max-sm:flex-1"
+              onClick={() => setRange(choice)}
+            >
+              {choice.label}
+            </Button>
           ))}
-        </CardContent>
-      </Tabs>
+        </div>
+      </CardHeader>
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-2">
+        {hasFailed && (
+          <p role="alert" className="text-destructive">
+            Historique injoignable, nouvel essai…
+          </p>
+        )}
+        <div key={sensor.name} className="relative min-h-0 min-w-0 flex-1 animate-in fade-in duration-150">
+          {history && (
+            <MeasureChart
+              sensor={sensor}
+              points={history.points}
+              start={history.end - range.duration}
+              end={history.end}
+              isOffline={isOffline}
+            />
+          )}
+        </div>
+      </CardContent>
     </Card>
   )
 }

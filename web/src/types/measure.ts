@@ -1,7 +1,10 @@
 export type Measure = {
   value: number
   unit: string
-  receivedAt: Date
+  measuredAt: Date
 }
 
-export type MeasureHistory = Record<string, Measure[] | undefined>
+export type HistoryPoint = {
+  date: number
+  value: number | null
+}

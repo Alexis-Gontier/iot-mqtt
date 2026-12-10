@@ -1,0 +1,27 @@
+user carte-alexis-cyril
+topic write salle/alexis-cyril/climat/#
+topic write salle/alexis-cyril/presence
+topic write salle/alexis-cyril/intervalle/etat
+topic read salle/alexis-cyril/led/ordre
+topic read salle/alexis-cyril/intervalle/ordre
+
+user console-alexis-cyril
+topic read salle/alexis-cyril/climat/#
+topic read salle/alexis-cyril/presence
+topic read salle/alexis-cyril/intervalle/etat
+topic write salle/alexis-cyril/intervalle/ordre
+topic write salle/alexis-cyril/led/ordre
+
+user page-alexis-cyril
+topic read salle/alexis-cyril/climat/#
+topic read salle/alexis-cyril/presence
+topic read salle/alexis-cyril/intervalle/etat
+topic write salle/alexis-cyril/intervalle/ordre
+topic write salle/alexis-cyril/led/ordre
+
+user collecteur-alexis-cyril
+topic read salle/alexis-cyril/climat/#
+topic read salle/alexis-cyril/presence
+
+user voisin
+topic readwrite salle/voisin/#

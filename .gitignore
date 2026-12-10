@@ -4,3 +4,6 @@ node_modules/
 dist/
 .claude/
 .impeccable/
+broker/comptes.txt
+certificats/*
+!certificats/.gitkeep

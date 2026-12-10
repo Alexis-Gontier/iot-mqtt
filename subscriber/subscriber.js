@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { parseArgs } from 'node:util'
 import mqtt from 'mqtt'
@@ -5,13 +6,16 @@ import mqtt from 'mqtt'
 const { values: args } = parseArgs({
   options: {
     broker: { type: 'string', default: 'localhost' },
-    port: { type: 'string', default: '1883' },
+    port: { type: 'string', default: '8883' },
     prefixe: { type: 'string', default: 'salle/alexis-cyril/climat' },
   },
 })
 
 const client = mqtt.connect({
-  protocol: 'mqtt',
+  protocol: 'mqtts',
+  ca: readFileSync('/certificats/ca.crt'),
+  username: 'console-alexis-cyril',
+  password: process.env.MDP,
   host: args.broker,
   port: Number(args.port),
   clientId: `afficheur-${hostname()}`,

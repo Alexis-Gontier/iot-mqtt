@@ -3,8 +3,9 @@ import type { ConnectionStatus } from '@/types/broker'
 
 const statuses = {
   connecting: { label: 'Connexion en cours…', variant: 'secondary', dotColor: 'bg-muted-foreground' },
-  connected: { label: 'Connecté', variant: 'secondary', dotColor: 'bg-chart-1' },
-  disconnected: { label: 'Déconnecté, nouvel essai…', variant: 'destructive', dotColor: 'bg-destructive' },
+  connected: { label: 'Page connectée', variant: 'secondary', dotColor: 'bg-chart-1' },
+  disconnected: { label: 'Page déconnectée, nouvel essai…', variant: 'destructive', dotColor: 'bg-destructive' },
+  refused: { label: 'Compte absent ou refusé', variant: 'destructive', dotColor: 'bg-destructive' },
   invalid: { label: 'Adresse invalide', variant: 'destructive', dotColor: 'bg-destructive' },
 } as const satisfies Record<ConnectionStatus, object>
 
