@@ -7,3 +7,4 @@ dist/
 broker/comptes.txt
 certificats/*
 !certificats/.gitkeep
+*.tsbuildinfo
